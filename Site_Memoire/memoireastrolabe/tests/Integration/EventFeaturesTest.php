@@ -67,6 +67,33 @@ class EventFeaturesTest extends DatabaseWebTestCase
         self::assertSame('01:00', $storedEvent->getHeureFin()->format('H:i'));
     }
 
+    public function testEventEndCannotPrecedeItsStart(): void
+    {
+        $event = (new Evenement())
+            ->setDateDebut(new DateTimeImmutable('2025-08-14'))
+            ->setDateFin(new DateTimeImmutable('2025-08-14'))
+            ->setHeureDebut(new DateTimeImmutable('20:30'))
+            ->setHeureFin(new DateTimeImmutable('20:00'));
+        $validator = $this->client->getContainer()->get('validator');
+
+        $violations = $validator->validate($event);
+        self::assertCount(1, $violations);
+        self::assertSame('heureFin', $violations[0]->getPropertyPath());
+
+        $event->setDateFin(new DateTimeImmutable('2025-08-13'));
+        $violations = $validator->validate($event);
+        self::assertCount(1, $violations);
+        self::assertSame('dateFin', $violations[0]->getPropertyPath());
+
+        $event->setDateFin(new DateTimeImmutable('2025-08-15'))
+            ->setHeureFin(new DateTimeImmutable('01:00'));
+        self::assertCount(0, $validator->validate($event));
+
+        $event->setDateFin(new DateTimeImmutable('2025-08-14'))
+            ->setHeureFin(new DateTimeImmutable('20:30'));
+        self::assertCount(0, $validator->validate($event));
+    }
+
     public function testSearchCombinesDateGenreTypeVenueTextAndVisibilityFilters(): void
     {
         $active = $this->createState('Actif');
