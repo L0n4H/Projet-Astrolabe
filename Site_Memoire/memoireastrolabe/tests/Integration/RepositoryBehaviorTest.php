@@ -22,6 +22,8 @@ use App\Entity\TypeRessource;
 use App\Entity\User;
 use App\Tests\Support\DatabaseWebTestCase;
 use DateTimeImmutable;
+use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 
 class RepositoryBehaviorTest extends DatabaseWebTestCase
 {
@@ -171,6 +173,13 @@ class RepositoryBehaviorTest extends DatabaseWebTestCase
 
         $this->entityManager->getRepository(User::class)->upgradePassword($user, 'upgraded-hash');
         self::assertSame('upgraded-hash', $user->getPassword());
+        $unsupportedUser = $this->createMock(PasswordAuthenticatedUserInterface::class);
+        try {
+            $this->entityManager->getRepository(User::class)->upgradePassword($unsupportedUser, 'unused-hash');
+            self::fail('Unsupported password users must not be upgraded.');
+        } catch (UnsupportedUserException $exception) {
+            self::assertStringContainsString(get_class($unsupportedUser), $exception->getMessage());
+        }
 
         $mutationState = (new Etat())->setStatut('Repository mutation');
         $this->assertRepositoryPersistsAndRemoves(Etat::class, $mutationState);

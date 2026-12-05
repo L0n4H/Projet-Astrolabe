@@ -135,6 +135,8 @@ class EntityBehaviorCoverageTest extends TestCase
         $hiddenGroup = (new Groupe())->setNom('Private')->setEtat($hiddenState);
         $visibleMusician = (new Musicien())->setNom('Martin')->setEtat($visibleState);
         $hiddenMusician = (new Musicien())->setNom('Secret')->setEtat($hiddenState);
+        self::assertSame('Martin Alex', (string) (new Musicien())->setNom('Martin')->setPrenom('Alex'));
+        self::assertSame('Alex M', (string) (new Musicien())->setNom('Martin')->setPrenom('Alex')->setNomScene('Alex M'));
         $image = new File(__FILE__);
         $visibleMusician->setImageFile($image);
         self::assertSame($image, $visibleMusician->getImageFile());

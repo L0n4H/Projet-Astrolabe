@@ -3,6 +3,7 @@
 namespace App\Tests\Functional;
 
 use App\Controller\Admin\UserCrudController;
+use App\Entity\Etat;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -87,6 +88,23 @@ class AdminBackOfficeTest extends WebTestCase
         $this->client->request('GET', '/admin');
 
         self::assertSame(403, $this->client->getResponse()->getStatusCode());
+    }
+
+    public function testAdministratorCanOpenTheWorkflowPage(): void
+    {
+        for ($id = 1; $id <= 3; $id++) {
+            if ($this->entityManager->find(Etat::class, $id) === null) {
+                $this->entityManager->persist((new Etat())->setStatut('État '.$id));
+            }
+        }
+        $this->entityManager->flush();
+        $admin = $this->createUser(['ROLE_ADMIN']);
+        $this->client->loginUser($admin);
+
+        $crawler = $this->client->request('GET', '/admin/workflow');
+
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertGreaterThan(0, $crawler->filter('form')->count());
     }
 
     /**

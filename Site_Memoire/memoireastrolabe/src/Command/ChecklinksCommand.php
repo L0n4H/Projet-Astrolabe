@@ -159,8 +159,7 @@ class ChecklinksCommand extends Command
             }
             catch(\Exception $e)
             {
-                return ($statusCode != 200);
-                //$this->io->note(sprintf('error : : %s', $e));
+                return true;
             }
 
         }

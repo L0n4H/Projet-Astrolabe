@@ -69,12 +69,14 @@ class EventFeaturesTest extends DatabaseWebTestCase
 
     public function testEventEndCannotPrecedeItsStart(): void
     {
+        $validator = $this->client->getContainer()->get('validator');
+        self::assertCount(0, $validator->validate(new Evenement()));
+
         $event = (new Evenement())
             ->setDateDebut(new DateTimeImmutable('2025-08-14'))
             ->setDateFin(new DateTimeImmutable('2025-08-14'))
             ->setHeureDebut(new DateTimeImmutable('20:30'))
             ->setHeureFin(new DateTimeImmutable('20:00'));
-        $validator = $this->client->getContainer()->get('validator');
 
         $violations = $validator->validate($event);
         self::assertCount(1, $violations);
@@ -247,6 +249,52 @@ class EventFeaturesTest extends DatabaseWebTestCase
                 return trim($label->text());
             })
         );
+    }
+
+    public function testPublicDetailHandlesMissingAndHiddenEventsAndResourceProposals(): void
+    {
+        $active = $this->createState('Actif');
+        $this->createState('Masqué');
+        $pending = $this->createState('En attente');
+        $venue = $this->createVenue($active);
+        $type = (new TypeRessource())->setLabel('Image');
+        $this->entityManager->persist($type);
+        $hiddenEvent = $this->createEvent('Événement masqué', '2025-08-14', $this->entityManager->find(Etat::class, 2), $venue);
+        $visibleEvent = $this->createEvent('Événement public', '2025-08-15', $active, $venue);
+        $this->entityManager->persist($hiddenEvent);
+        $this->entityManager->persist($visibleEvent);
+        $this->entityManager->flush();
+
+        $this->client->request('GET', '/evenements/detail/99999');
+        self::assertResponseStatusCodeSame(301);
+
+        $this->client->request('GET', '/evenements/detail/'.$hiddenEvent->getId());
+        self::assertResponseRedirects('/evenements/liste');
+
+        $crawler = $this->client->request('GET', '/evenements/detail/'.$visibleEvent->getId());
+        $form = $crawler->filter('form#ressourceForm')->form([
+            'ressource[titre]' => 'Proposition publique',
+            'ressource[lien]' => 'https://example.test/ressource',
+            'ressource[type]' => (string) $type->getId(),
+            'ressource[credits]' => 'Crédits',
+        ]);
+        $this->client->submit($form);
+
+        self::assertResponseRedirects('/evenements/detail/'.$visibleEvent->getId());
+        $this->entityManager->clear();
+        $resource = $this->entityManager->getRepository(Ressource::class)->findOneBy(['titre' => 'Proposition publique']);
+        self::assertNotNull($resource);
+        self::assertSame($pending->getId(), $resource->getEtat()->getId());
+        self::assertCount(1, $resource->getEvenements());
+
+        $crawler = $this->client->request('GET', '/evenements/detail/'.$visibleEvent->getId());
+        $invalidFormValues = $crawler->filter('form#ressourceForm')->form()->getPhpValues();
+        $invalidFormValues['ressource']['titre'] = 'Proposition invalide';
+        $invalidFormValues['ressource']['type'] = '999';
+        $this->client->request('POST', '/evenements/detail/'.$visibleEvent->getId(), $invalidFormValues);
+
+        self::assertResponseRedirects('/evenements/detail/'.$visibleEvent->getId());
+        self::assertNull($this->entityManager->getRepository(Ressource::class)->findOneBy(['titre' => 'Proposition invalide']));
     }
 
     public function testPublicApiDetailSerializesVisibleEventRelationships(): void
