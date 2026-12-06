@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Validator\Constraints as Assert;
 use Vich\UploaderBundle\Mapping\Annotation as Vich;
 use OpenApi\Annotations as OA;
 use Nelmio\ApiDocBundle\Annotation\Model;
@@ -222,6 +223,50 @@ class Evenement
         $this->heureFin = $heureFin;
 
         return $this;
+    }
+
+    /**
+     * @Assert\Callback
+     */
+    public function validateDateInterval(ExecutionContextInterface $context): void
+    {
+         if (null === $this->dateDebut || null === $this->dateFin) {
+            return;
+        }
+
+        $dateDebut = \DateTimeImmutable::createFromInterface($this->dateDebut);
+        $dateFin = \DateTimeImmutable::createFromInterface($this->dateFin);
+         $dateDebutValue = $dateDebut->format('Y-m-d');
+         $dateFinValue = $dateFin->format('Y-m-d');
+
+         if ($dateFinValue < $dateDebutValue) {
+             $context->buildViolation('La fin de l’événement doit être égale ou postérieure à son début.')
+                 ->atPath('dateFin')
+                 ->addViolation();
+
+             return;
+         }
+
+         if ($dateFinValue !== $dateDebutValue || null === $this->heureDebut || null === $this->heureFin) {
+             return;
+         }
+
+        $debut = $dateDebut->setTime(
+            (int) $this->heureDebut->format('H'),
+            (int) $this->heureDebut->format('i'),
+            (int) $this->heureDebut->format('s')
+        );
+        $fin = $dateFin->setTime(
+            (int) $this->heureFin->format('H'),
+            (int) $this->heureFin->format('i'),
+            (int) $this->heureFin->format('s')
+        );
+
+        if ($fin < $debut) {
+            $context->buildViolation('La fin de l’événement doit être égale ou postérieure à son début.')
+                ->atPath('heureFin')
+                ->addViolation();
+        }
     }
     
     public function getDescription(): ?string

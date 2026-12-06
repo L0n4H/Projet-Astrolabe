@@ -16,6 +16,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeEntityDeletedEvent;
 use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeEntityPersistedEvent;
 use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeEntityUpdatedEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 
@@ -23,11 +24,13 @@ class EasyAdminSubscriber implements EventSubscriberInterface
 {
     private EntityManagerInterface $em;
     private UserPasswordHasherInterface $encoder;
+    private RequestStack $requestStack;
 
-    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $encoder)
+    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $encoder, RequestStack $requestStack)
     {
         $this->em = $em;
         $this->encoder = $encoder;
+        $this->requestStack = $requestStack;
     }
 
     public static function getSubscribedEvents()
@@ -44,6 +47,8 @@ class EasyAdminSubscriber implements EventSubscriberInterface
 
         if ( $entity instanceof User )
         {
+            $this->requestStack->getSession()->getFlashBag()->add('success', 'Utilisateur modifié avec succès.');
+
             if ( $entity->getPlainPassword() )
             {
                 $encodedPwd = $this->encoder->hashPassword($entity, $entity->getPlainPassword());
