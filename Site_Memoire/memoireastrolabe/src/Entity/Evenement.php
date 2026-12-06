@@ -103,12 +103,6 @@ class Evenement
      */
     private $ressources;
 
-    /**
-     * @OA\Property(ref=@Model(type=Lieu::class))
-     * @ORM\ManyToOne(targetEntity=Lieu::class, inversedBy="evenements")
-     * @ORM\JoinColumn(nullable=false)
-     */
-    private $lieu;
 
     /**
      * @ORM\OneToMany(targetEntity=Passage::class, mappedBy="evenement", cascade={"persist", "remove"})
@@ -144,7 +138,7 @@ class Evenement
     
     public function __toString() : string
     {
-        return $this->titre . " à " . $this->lieu->getVille();
+        return $this->titre . " à " . $this->getTypeEvenement();
     }
     
     public function getId(): ?int
@@ -319,22 +313,6 @@ class Evenement
     public function removeRessource(Ressource $ressource): self
     {
         $this->ressources->removeElement($ressource);
-
-        return $this;
-    }
-    
-    public function getLieu(): ?Lieu
-    {
-        return $this->lieu;
-    }
-
-    public function getVisibleLieu(): ?Lieu {
-        return ($this->lieu->getEtat()->getId() == 1) ? $this->lieu : null;
-    }
-    
-    public function setLieu(?Lieu $lieu): self
-    {
-        $this->lieu = $lieu;
 
         return $this;
     }

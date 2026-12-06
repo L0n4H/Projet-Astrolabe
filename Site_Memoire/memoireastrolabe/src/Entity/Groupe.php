@@ -80,12 +80,6 @@ class Groupe
     private $genresMusicaux;
 
     /**
-     * @OA\Property(ref=@Model(type=Label::class))
-     * @ORM\ManyToMany(targetEntity=Label::class, inversedBy="groupes")
-     */
-    private $labels;
-
-    /**
      * @OA\Property(ref=@Model(type=Nationalite::class))
      * @ORM\ManyToMany(targetEntity=Nationalite::class, inversedBy="groupes")
      * @ORM\JoinTable(name="groupe_nationalite",
@@ -127,7 +121,6 @@ class Groupe
     {
         $this->etiquettes = new ArrayCollection();
         $this->genresMusicaux = new ArrayCollection();
-        $this->labels = new ArrayCollection();
         $this->nationalites = new ArrayCollection();
         $this->passages = new ArrayCollection();
         $this->membres = new ArrayCollection();
@@ -279,30 +272,6 @@ class Groupe
     }
 
     /**
-     *   * @return Collection<int, Label>
-     */
-    public function getLabels(): Collection
-    {
-        return $this->labels;
-    }
-    
-    public function addLabel(Label $label): self
-    {
-        if (!$this->labels->contains($label)) {
-            $this->labels[] = $label;
-        }
-
-        return $this;
-    }
-    
-    public function removeLabel(Label $label): self
-    {
-        $this->labels->removeElement($label);
-
-        return $this;
-    }
-    
-    /**
      * @return Collection<int, Nationalite>
      */
     public function getNationalites(): Collection
@@ -400,18 +369,6 @@ class Groupe
         }
 
         return $arrayPassages;
-    }
-    public function getVisibleLabels() : Array 
-    {
-        $arrayLabels = [];
-
-        foreach ($this->labels as $label) {
-            if($label->getVisibleGroupes() != null) {
-                $arrayLabels[] = $label;
-            }
-        }
-
-        return $arrayLabels;
     }
     public function addPassage(Passage $passage): self
     {

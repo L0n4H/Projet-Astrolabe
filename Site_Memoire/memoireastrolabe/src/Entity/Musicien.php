@@ -51,11 +51,6 @@ class Musicien
      */
     private $prenom;
 
-    /**
-     * @OA\Property(type="string", maxLength=10)
-     * @ORM\Column(type="string", length=10, nullable=true)
-     */
-    private $dateNaissance;
 
     /**
      * @OA\Property(type="string", maxLength=255)
@@ -108,6 +103,7 @@ class Musicien
      */
     private $lienImage;
 
+    private $nationalites;
     public function __construct()
     {
         $this->etiquettes = new ArrayCollection();
@@ -157,18 +153,6 @@ class Musicien
     public function setPrenom(?string $prenom): self
     {
         $this->prenom = $prenom;
-
-        return $this;
-    }
-
-    public function getDateNaissance(): ?string
-    {
-        return $this->dateNaissance;
-    }
-
-    public function setDateNaissance(?string $dateNaissance): self
-    {
-        $this->dateNaissance = $dateNaissance;
 
         return $this;
     }
