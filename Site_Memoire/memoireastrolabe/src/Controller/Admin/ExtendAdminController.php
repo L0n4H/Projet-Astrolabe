@@ -6,7 +6,6 @@ use App\Entity\Etat;
 use App\Entity\Evenement;
 use App\Entity\GenreMusical;
 use App\Entity\Groupe;
-use App\Entity\Lieu;
 use App\Entity\Passage;
 use App\Entity\TypeEvenement;
 use App\Repository\TypeEvenementRepository;
@@ -127,9 +126,6 @@ class ExtendAdminController extends AbstractController
                     
                         $type = $this->getType($data);
                         $type ? $evenement->setTypeEvenement($type) : $errorMes.= "Type d'évenement manquant;";
-                    
-                        $lieu = $this->getLieu($data);
-                        $lieu ? $evenement->setLieu($lieu) :  $errorMes.= "Lieu manquant ou incomplet (nom,adresse,code postal*,ville*);";
     
                         $description = $this->getDescription($data);
                         $description ? $evenement->setDescription($description) :  "";
@@ -222,33 +218,7 @@ class ExtendAdminController extends AbstractController
         }
         return $style;
     }
-    public function getLieu($line){
-        $lieu=false;
 
-        $cp =$this->getCode_postal($line);
-        $ville = $this->getVille($line);
-        $nomLieu = rtrim(ltrim($line[10]));
-
-        if($this->notNullOrEmpty($cp) && $this->notNullOrEmpty($ville) && $this->notNullOrEmpty($nomLieu))
-        {
-            $lieu = $this->em->getRepository(Lieu::class)->findByNomBatiment($nomLieu);
-
-            if(is_null($lieu))
-            {
-                $lieu = new Lieu();
-                $lieu->setNomBatiment($nomLieu);
-                $lieu->setAdresse($this->getAdresse($line));
-                $lieu->setCP($this->getCode_postal($line));
-                $lieu->setVille($this->getVille($line));
-                $lieu->setEtat($this->etatApi);
-
-                $this->em->persist($lieu);
-                
-            }
-        }
-
-        return $lieu;
-    }
     public function getProg($line,$event){
         $groupes = explode("+",$line[37]);
         foreach($groupes as $groupe)

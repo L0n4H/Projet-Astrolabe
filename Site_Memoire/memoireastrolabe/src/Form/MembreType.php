@@ -33,16 +33,6 @@ class MembreType extends AbstractType
                 ],
                 "required" => true 
             ])
-            ->add('instruments', null, [
-                "label" => "Instruments",
-                "label_attr" => [
-                    "class" => "form-label",
-                ] ,
-                "attr" => [
-                    "class" => "form-control select2-multiple",  
-                ] , 
-                "required" => false
-            ])
         ;
     }
 

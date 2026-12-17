@@ -139,16 +139,6 @@ class EvenementType extends AbstractType
                 ] , 
                 "required" => false 
             ])
-            ->add('lieu', null, [
-                "label" => "Lieu",
-                "label_attr" => [
-                    "class" => "form-label required mt-3",
-                ] ,
-                "attr" => [
-                    "class" => "form-control select2",
-                ],
-                "required" => true 
-            ])
             ->add('genresMusicaux', null, [
                 "label" => "Genres Musicaux",
                 "label_attr" => [

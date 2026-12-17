@@ -39,11 +39,6 @@ class Etat
     private $ressources;
 
     /**
-     * @ORM\OneToMany(targetEntity=Lieu::class, mappedBy="etat")
-     */
-    private $lieux;
-
-    /**
      * @ORM\OneToMany(targetEntity=Evenement::class, mappedBy="etat")
      */
     private $evenements;
@@ -63,10 +58,6 @@ class Etat
      */
     private $genresMusicaux;
 
-    /**
-     * @ORM\OneToMany(targetEntity=Instrument::class, mappedBy="etat")
-     */
-    private $instruments;
 
     /**
      * @ORM\OneToMany(targetEntity=Musicien::class, mappedBy="etat")
@@ -78,10 +69,6 @@ class Etat
      */
     private $nationalites;
 
-    /**
-     * @ORM\OneToMany(targetEntity=Label::class, mappedBy="etat")
-     */
-    private $labels;
 
     /**
      * @ORM\OneToMany(targetEntity=Etiquette::class, mappedBy="etat")
@@ -91,15 +78,12 @@ class Etat
     public function __construct()
     {
         $this->ressources = new ArrayCollection();
-        $this->lieux = new ArrayCollection();
         $this->evenements = new ArrayCollection();
         $this->typeEvenements = new ArrayCollection();
         $this->groupes = new ArrayCollection();
         $this->genresMusicaux = new ArrayCollection();
-        $this->instruments = new ArrayCollection();
         $this->musiciens = new ArrayCollection();
         $this->nationalites = new ArrayCollection();
-        $this->labels = new ArrayCollection();
         $this->etiquettes = new ArrayCollection();
     }
     
@@ -164,36 +148,6 @@ class Etat
         {
             $ressource->setEtat(null);
         }
-    }
-
-    /**
-     * @return Collection<int, Lieu>
-     */
-    public function getLieux(): Collection
-    {
-        return $this->lieux;
-    }
-
-    public function addLieux(Lieu $lieux): self
-    {
-        if (!$this->lieux->contains($lieux)) {
-            $this->lieux[] = $lieux;
-            $lieux->setEtat($this);
-        }
-
-        return $this;
-    }
-
-    public function removeLieux(Lieu $lieux): self
-    {
-        if ($this->lieux->removeElement($lieux)) {
-            // set the owning side to null (unless already changed)
-            if ($lieux->getEtat() === $this) {
-                $lieux->setEtat(null);
-            }
-        }
-
-        return $this;
     }
 
     /**
@@ -316,35 +270,6 @@ class Etat
         return $this;
     }
 
-    /**
-     * @return Collection<int, Instrument>
-     */
-    public function getInstruments(): Collection
-    {
-        return $this->instruments;
-    }
-
-    public function addInstrument(Instrument $instrument): self
-    {
-        if (!$this->instruments->contains($instrument)) {
-            $this->instruments[] = $instrument;
-            $instrument->setEtat($this);
-        }
-
-        return $this;
-    }
-
-    public function removeInstrument(Instrument $instrument): self
-    {
-        if ($this->instruments->removeElement($instrument)) {
-            // set the owning side to null (unless already changed)
-            if ($instrument->getEtat() === $this) {
-                $instrument->setEtat(null);
-            }
-        }
-
-        return $this;
-    }
 
     /**
      * @return Collection<int, Musicien>
@@ -400,36 +325,6 @@ class Etat
             // set the owning side to null (unless already changed)
             if ($nationalite->getEtat() === $this) {
                 $nationalite->setEtat(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Label>
-     */
-    public function getLabels(): Collection
-    {
-        return $this->labels;
-    }
-
-    public function addLabel(Label $label): self
-    {
-        if (!$this->labels->contains($label)) {
-            $this->labels[] = $label;
-            $label->setEtat($this);
-        }
-
-        return $this;
-    }
-
-    public function removeLabel(Label $label): self
-    {
-        if ($this->labels->removeElement($label)) {
-            // set the owning side to null (unless already changed)
-            if ($label->getEtat() === $this) {
-                $label->setEtat(null);
             }
         }
 

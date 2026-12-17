@@ -45,16 +45,6 @@ class MusicienType extends AbstractType
                 ] , 
                 "required" => false 
             ])
-            ->add('dateNaissance', TextType::class, [
-                "label" => "Date de naissance",
-                "label_attr" => [
-                    "class" => "form-label mt-3",
-                ] ,
-                "attr" => [
-                    "class" => "form-control"
-                ] , 
-                "required" => false
-            ])
             ->add('imageFile',VichImageType::class, [
                 "label" => "Image (PNG,JPG)",
                 "label_attr" => [

@@ -5,7 +5,6 @@ namespace App\Command;
 use App\Entity\Etat;
 use App\Entity\Evenement;
 use App\Entity\Groupe;
-use App\Entity\Label;
 use App\Entity\Musicien;
 use App\Entity\Ressource;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -69,23 +68,6 @@ class ChecklinksCommand extends Command
             {
                 $ressource->setEtat($errorEtat);
                 $em->persist($ressource);
-            }
-        }
-        $em->flush();
-    }
-    protected function checkLabel($em,$errorEtat)
-    {   
-        $repository = $em->getRepository(Label::class);
-        $listeEntité = $repository->findAll();
-
-        $imgURl = $this->container->getParameter('vichMapLabel');
-
-        foreach($listeEntité as $entité)
-        {   
-            if($entité->getEtat() != $errorEtat && $this->linkIsDead($entité->getLienLogo(),$entité->getLogo(),$imgURl))
-            {
-                $entité->setEtat($errorEtat);
-                $em->persist($entité);
             }
         }
         $em->flush();
@@ -201,7 +183,6 @@ class ChecklinksCommand extends Command
         $errorEtat = $em->getRepository(Etat::class)->find(5);
 
         $this->checkRessources($em,$errorEtat);
-        $this->checkLabel($em,$errorEtat);
         $this->checkMusicien($em,$errorEtat);
         $this->checkEvenement($em,$errorEtat);
         $this->checkGroupe($em,$errorEtat);

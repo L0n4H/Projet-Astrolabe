@@ -75,7 +75,6 @@ class EvenementCrudController extends AbstractCrudController
             ->add('titre')
             ->add('typeEvenement')
             ->add('genresMusicaux')
-            ->add('lieu')
             ->add('dateDebut')
             ->add('dateFin')
             ->add('etiquettes')

@@ -39,23 +39,13 @@ class Membre
      */
     private $groupe;
 
-    /**
-     * @OA\Property(ref=@Model(type=Instrument::class))
-     * @ORM\ManyToMany(targetEntity=Instrument::class, inversedBy="membres")
-     * @ORM\JoinColumn(nullable=true)
-     */
-    private $instruments;
   
     /**
      * @ORM\Column(type="boolean")
      */
     private $actif;
     
-
-    public function __construct()
-    {
-        $this->instruments = new ArrayCollection();
-    }
+    
 
     public function __toString()
     {
@@ -97,43 +87,6 @@ class Membre
     public function setGroupe(?Groupe $groupe): self
     {
         $this->groupe = $groupe;
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Instrument>
-     */
-    public function getInstruments(): Collection
-    {
-        return $this->instruments;
-    }
-
-    public function getVisibleInstruments() : Array 
-    {
-        $arrayMusicien = [];
-
-        foreach ($this->instruments as $instrument) {
-            if($instrument->getEtat()->getId() == 1) {
-                $arrayMusicien[] = $instrument;
-            }
-        }
-
-        return $arrayMusicien;
-    }
-
-    public function addInstrument(Instrument $instrument): self
-    {
-        if (!$this->instruments->contains($instrument)) {
-            $this->instruments[] = $instrument;
-        }
-
-        return $this;
-    }
-
-    public function removeInstrument(Instrument $instrument): self
-    {
-        $this->instruments->removeElement($instrument);
 
         return $this;
     }

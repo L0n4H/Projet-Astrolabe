@@ -55,7 +55,7 @@
 						{% set etiquetteArray ={ (etiquette.getId): { 'id':etiquette.getId, 'motsCles':etiquette.getMotsCles, 'url': (absolute_url(path('detail_etiquette', {'id' : etiquette.getId}))) } } %}
 						{% set etiquettes = etiquettes|merge(etiquetteArray) %}
 					{% endfor %}
-					{% set musicien ={ 'id':membre.getVisibleMusicien.getId, 'nom':membre.getVisibleMusicien.getNom, 'prenom':membre.getVisibleMusicien.getPrenom,'lienImage':membre.getVisibleMusicien.getLienImage,'image':(absolute_url(url('home')))~(vich_uploader_asset(membre.getVisibleMusicien, 'imageFile')),'nomScene':membre.getVisibleMusicien.getNomScene, 'dateNaissance':membre.getVisibleMusicien.getDateNaissance, 'etiquettes':etiquettes, 'url': (absolute_url(path('detail_musicien', {'id' : membre.getVisibleMusicien.getId}))) } %}
+					{% set musicien ={ 'id':membre.getVisibleMusicien.getId, 'nom':membre.getVisibleMusicien.getNom, 'prenom':membre.getVisibleMusicien.getPrenom,'lienImage':membre.getVisibleMusicien.getLienImage,'image':(absolute_url(url('home')))~(vich_uploader_asset(membre.getVisibleMusicien, 'imageFile')),'nomScene':membre.getVisibleMusicien.getNomScene, 'etiquettes':etiquettes, 'url': (absolute_url(path('detail_musicien', {'id' : membre.getVisibleMusicien.getId}))) } %}
 					{% set instruments ={} %}
 					{% for instrument in membre.getVisibleInstruments %}
 						{% set instrumentArray ={ (instrument.getId) : { 'id':instrument.getId, 'nom':instrument.getNom, 'url': (absolute_url(path('detail_instrument', {'id' : instrument.getId}))) } } %}

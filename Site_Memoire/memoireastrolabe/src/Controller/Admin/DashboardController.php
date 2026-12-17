@@ -8,9 +8,6 @@ use App\Entity\Etiquette;
 use App\Entity\Evenement;
 use App\Entity\GenreMusical;
 use App\Entity\Groupe;
-use App\Entity\Instrument;
-use App\Entity\Label;
-use App\Entity\Lieu;
 use App\Entity\Membre;
 use App\Entity\Musicien;
 use App\Entity\Nationalite;
@@ -57,26 +54,21 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkToDashboard('Accueil', 'fa fa-house-user');
         yield MenuItem::linkToRoute('Accès au site', 'fa fa-home', 'home');
         yield MenuItem::linkToRoute('Création d\'événement', 'fa fa-sitemap', 'admin_workflow');
-        yield MenuItem::linkToRoute('Données HEEDS', 'fa fa-database', 'extend_admin_data')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkToRoute('Données HEEDS', 'fa fa-database', 'extend_admin_data')->setPermission('ROLE_EDITEUR');
         yield MenuItem::linkToRoute('Notre API', 'fas fa-certificate', 'app.swagger_ui');
-        if ( $this->isGranted('ROLE_EVENEMENT_READ') || $this->isGranted('ROLE_LIEU_READ')) {
+        if ( $this->isGranted('ROLE_EVENEMENT_READ')){
             yield MenuItem::section('Événement');
             yield MenuItem::linkToCrud('Événement', 'fas fa-calendar-alt', Evenement::class)->setPermission('ROLE_EVENEMENT_READ');
-            yield MenuItem::linkToCrud('Lieu', 'fas fa-map-marker-alt', Lieu::class)->setPermission('ROLE_LIEU_READ');
         }
-        if ( 
+        if (
             $this->isGranted('ROLE_GROUPE_READ') || 
-            $this->isGranted('ROLE_LABEL_READ') || 
             $this->isGranted('ROLE_MUSICIEN_READ') ||
-            $this->isGranted('ROLE_INSTRUMENT_READ') ||
             $this->isGranted('ROLE_NATIONALITE_READ')
             ) {
             yield MenuItem::section('Groupe');
 
             yield MenuItem::linkToCrud('Groupe de Musique', 'fas fa-compact-disc', Groupe::class)->setPermission('ROLE_GROUPE_READ');
-            yield MenuItem::linkToCrud('Label musical', 'fas fa-podcast', Label::class)->setPermission('ROLE_LABEL_READ');
             yield MenuItem::linkToCrud('Musicien', 'fas fa-drum', Musicien::class)->setPermission('ROLE_MUSICIEN_READ');
-            yield MenuItem::linkToCrud('Instrument', 'fas fa-guitar', Instrument::class)->setPermission('ROLE_INSTRUMENT_READ');
             yield MenuItem::linkToCrud('Nationalité', 'fas fa-flag', Nationalite::class)->setPermission('ROLE_NATIONALITE_READ');
         }
         if ( $this->isGranted('ROLE_GENRE_READ') || $this->isGranted('ROLE_CATEGORIE_READ')) {
