@@ -50,7 +50,6 @@ class MusicienCrudController extends AbstractCrudController
             ->add('nom')
             ->add('prenom')
             ->add('nationalite')
-            ->add('dateNaissance')
             ->add('etiquettes')
             ->add('etat')
         ;
@@ -63,7 +62,6 @@ class MusicienCrudController extends AbstractCrudController
             TextField::new('nom')->setLabel("Nom"),
             TextField::new('prenom')->setLabel("Prénom"),
             AssociationField::new('nationalite')->setLabel("Nationalité"),
-            TextField::new('dateNaissance')->setLabel("Date de naissance")->onlyOnForms(),
             Field::new('imageFile')->setLabel("Image")->onlyOnForms()->setFormType(VichImageType::class),
             UrlField::new('lienImage')->setLabel('Lien')->onlyOnForms(),
             AssociationField::new('etiquettes')->setLabel("Étiquettes")->onlyOnForms(),

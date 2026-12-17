@@ -14,8 +14,6 @@ use App\Entity\Groupe;
 use App\Entity\Membre;
 use App\Repository\EtiquetteRepository;
 use App\Repository\GenreMusicalRepository;
-use App\Repository\InstrumentRepository;
-use App\Repository\LabelRepository;
 use App\Repository\MembreRepository;
 use App\Repository\MusicienRepository;
 use App\Repository\NationaliteRepository;

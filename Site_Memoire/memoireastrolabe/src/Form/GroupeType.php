@@ -91,16 +91,6 @@ class GroupeType extends AbstractType
                 ] , 
                 "required" => false 
             ])
-            ->add('labels', null, [
-                "label" => "Label",
-                "label_attr" => [
-                    "class" => "form-label mt-3",
-                ] ,
-                "attr" => [
-                    "class" => "form-control select2-multiple"
-                ] , 
-                "required" => false 
-            ])
             ->add('membres', CollectionType::class, [
                 "label" => "Membres",
                 'entry_type'=>MembreType::class,

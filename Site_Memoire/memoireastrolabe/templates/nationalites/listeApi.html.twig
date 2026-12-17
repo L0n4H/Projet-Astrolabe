@@ -35,7 +35,7 @@
 			{%  set etiquetteArray ={(etiquette.getId): {'id':etiquette.getId, 'motsCles':etiquette.getMotsCles,'url':  (absolute_url(path('detail_etiquette', {'id' : etiquette.getId}))) } }   %}
 			{% set etiquettesMus = etiquettesMus|merge(etiquetteArray) %}
 		{% endfor %}
-		{% set musicienArray = {(musicien.getId) : {'id': (musicien.getId),'nom' : (musicien.getNom),'prenom' : (musicien.getPrenom),'nomScene': (musicien.getNomScene),'dateNaisance': (musicien.getDateNaissance),'lienImage':musicien.getLienImage,
+		{% set musicienArray = {(musicien.getId) : {'id': (musicien.getId),'nom' : (musicien.getNom),'prenom' : (musicien.getPrenom),'nomScene': (musicien.getNomScene),'lienImage':musicien.getLienImage,
 		'image':musicien.getImage is not null ? ((absolute_url(url('home')))~(vich_uploader_asset(musicien, 'imageFile')) ): '',
 		'etiquettes': etiquettesMus,'url' : absolute_url(path('detail_musicien' , {'id': musicien.getId }))}}%}
 		{% set musiciens = musiciens|merge(musicienArray) %}

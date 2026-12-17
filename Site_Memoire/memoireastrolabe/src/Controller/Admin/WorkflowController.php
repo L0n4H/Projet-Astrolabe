@@ -17,9 +17,6 @@ use App\Form\EtiquetteType;
 use App\Form\EvenementType;
 use App\Form\GenreMusicalType;
 use App\Form\GroupeType;
-use App\Form\InstrumentType;
-use App\Form\LabelType;
-use App\Form\LieuType;
 use App\Form\MusicienType;
 use App\Form\NationaliteType;
 use App\Form\PassageType;
@@ -29,9 +26,6 @@ use App\Repository\EtiquetteRepository;
 use App\Repository\EvenementRepository;
 use App\Repository\GenreMusicalRepository;
 use App\Repository\GroupeRepository;
-use App\Repository\InstrumentRepository;
-use App\Repository\LabelRepository;
-use App\Repository\LieuRepository;
 use App\Repository\MembreRepository;
 use App\Repository\MusicienRepository;
 use App\Repository\NationaliteRepository;
@@ -57,11 +51,8 @@ class WorkflowController extends AbstractController
     private GroupeRepository $groupeRepository;
     private EtiquetteRepository $etiquetteRepository;
     private GenreMusicalRepository $genreMusicalRepository;
-    private LabelRepository $labelRepository;
     private MembreRepository $membreRepository;
     private MusicienRepository $musicienRepository;
-    private InstrumentRepository $instrumentRepository;
-    private LieuRepository $lieuRepository;
     private TypeEvenementRepository $typeEvenementRepository;
     private AdminUrlGenerator $adminUrlGenerator;
     private RessourceRepository $ressourceRepository; 
@@ -71,14 +62,11 @@ class WorkflowController extends AbstractController
     public function __construct(
         EntityManagerInterface $em, 
         TypeEvenementRepository $typeEvenementRepository,
-        LieuRepository $lieuRepository,
-        InstrumentRepository $instrumentRepository,
         MusicienRepository $musicienRepository,
         MembreRepository $membreRepository,
         GroupeRepository $groupeRepository,
         EtiquetteRepository $etiquetteRepository,
         GenreMusicalRepository $genreMusicalRepository,
-        LabelRepository $labelRepository,
         RessourceRepository $ressourceRepository,
         TypeRessourceRepository $typeRessourceRepository,
         AdminUrlGenerator $adminUrlGenerator,
@@ -89,11 +77,8 @@ class WorkflowController extends AbstractController
         $this->groupeRepository         = $groupeRepository;
         $this->etiquetteRepository      = $etiquetteRepository;
         $this->genreMusicalRepository   = $genreMusicalRepository;
-        $this->labelRepository          = $labelRepository;
         $this->membreRepository         = $membreRepository;
         $this->musicienRepository       = $musicienRepository;
-        $this->instrumentRepository     = $instrumentRepository;
-        $this->lieuRepository           = $lieuRepository;
         $this->typeEvenementRepository  = $typeEvenementRepository;
         $this->adminUrlGenerator        = $adminUrlGenerator;
         $this->ressourceRepository      = $ressourceRepository;
@@ -185,13 +170,7 @@ class WorkflowController extends AbstractController
             $etiquette = $this->etiquetteRepository->find($id);
             array_push($etiquettes, $etiquette->getMotsCles());
         }
-        $templieu = $this->lieuRepository->find($param['lieu']);
-        $lieu = array(
-            'nomBat'    =>  $templieu->getNomBatiment(),
-            'cp'        =>  $templieu->getCP(),
-            'ville'     =>  $templieu->getVille(),
-            'adresse'   =>  $templieu->getAdresse()
-        );
+
         if (array_key_exists("file", $param["img"])) {
             $img = array(
                 'nom'   =>  $param['img']['nom'],
@@ -254,11 +233,6 @@ class WorkflowController extends AbstractController
                 $genre = $this->genreMusicalRepository->find($id);
                 array_push($genres, $genre->getNom());
             }
-            $labels = array();
-            foreach ($groupe->getLabels() as $id) {
-                $label = $this->labelRepository->find($id);
-                array_push($labels, $label->getNom());
-            }
             $etiquettes = array();
             foreach ($groupe->getEtiquettes() as $id) {
                 $etiquette = $this->etiquetteRepository->find($id);
@@ -267,13 +241,8 @@ class WorkflowController extends AbstractController
             $membres = array();
             foreach ($groupe->getMembres() as $id) {
                 $membre = $this->membreRepository->find($id);
-                $instruments = array();
-                foreach ($membre->getInstruments() as $idinstr) {
-                    array_push($instruments, $this->instrumentRepository->find($idinstr)->getNom());
-                }
                 $temp = array(
                     'musicien'      =>  $this->musicienRepository->find($membre->getMusicien())->getNomScene(),
-                    'instruments'   =>  $instruments,
                     'actif'         =>  $membre->getActif()
                 );
                 array_push($membres, $temp);
@@ -380,7 +349,7 @@ class WorkflowController extends AbstractController
     /**
      * @Route("/evenements/add", methods={"POST"}, name="add_event")
      */
-    public function addEvent(TypeRessourceRepository $typeRessourceRepository, EvenementRepository $evenementRepository, LieuRepository $lieuRepository, TypeEvenementRepository $typeEvenementRepository, GroupeRepository $groupeRepository, EtiquetteRepository $etiquetteRepository, GenreMusicalRepository $genreMusicalRepository, EntityManagerInterface $em, Request $request): Response
+    public function addEvent(TypeRessourceRepository $typeRessourceRepository, EvenementRepository $evenementRepository, TypeEvenementRepository $typeEvenementRepository, GroupeRepository $groupeRepository, EtiquetteRepository $etiquetteRepository, GenreMusicalRepository $genreMusicalRepository, EntityManagerInterface $em, Request $request): Response
     {
         $liste = $evenementRepository->findAll();
         $success = true;
@@ -413,7 +382,6 @@ class WorkflowController extends AbstractController
             $newEvent->setDescription($param["desc"]);
             $newEvent->setImage($hashImgName);
             $hashImgName ="";
-            $newEvent->setLieu($lieuRepository->find($param["lieu"]));
             foreach ($param["etiquettes"] as $id) {
                 $newEvent->addEtiquette($etiquetteRepository->find($id));
             }
@@ -477,7 +445,7 @@ class WorkflowController extends AbstractController
     /**
      * @Route("/groupes/add", methods={"POST"}, name="add_groupe")
      */
-    public function addGrp(InstrumentRepository $instrumentRepository, MusicienRepository $musicienRepository, GroupeRepository $groupeRepository, NationaliteRepository $nationaliteRepository, EtiquetteRepository $etiquetteRepository, GenreMusicalRepository $genreMusicalRepository, LabelRepository $labelRepository, MembreRepository $membreRepository, EntityManagerInterface $em, Request $request): Response
+    public function addGrp(MusicienRepository $musicienRepository, GroupeRepository $groupeRepository, NationaliteRepository $nationaliteRepository, EtiquetteRepository $etiquetteRepository, GenreMusicalRepository $genreMusicalRepository, MembreRepository $membreRepository, EntityManagerInterface $em, Request $request): Response
     {
         $liste = $groupeRepository->findAll();
         $success = true;
@@ -515,15 +483,10 @@ class WorkflowController extends AbstractController
             foreach ($param["genreMusicaux"] as $id) {
                 $newGroupe->addGenreMusical($genreMusicalRepository->find($id));
             }
-            foreach ($param["label"] as $id) {
-                $newGroupe->addLabel($labelRepository->find($id));
-            }
+
             foreach ($param["membres"] as $membre) {
                 $tempMembre = new Membre;
                 $tempMembre->setMusicien($musicienRepository->find($membre["id"]));
-                foreach ($membre["Intrument"] as $instr) {
-                    $tempMembre->addInstrument($instrumentRepository->find($instr));
-                };
                 $tempMembre->setActif($membre["actif"]);
                 $newGroupe->addMembre($tempMembre);
             }
@@ -650,171 +613,6 @@ class WorkflowController extends AbstractController
         return $reponse;
     }
 
-
-    /**
-     * @Route("/instruments/add", methods={"POST"}, name="add_instrument")
-     */
-    public function addInstr(InstrumentRepository $instrumentRepository, EntityManagerInterface $em, Request $request): Response
-    {
-        $liste = $instrumentRepository->findAll();
-        $success = true;
-        $newInstr = '';
-        $errorText = "";
-
-        $param = (json_decode($request->getContent(), true));
-        $nom = $param['nom'];
-        $newInstr = new Instrument;
-
-
-        foreach ($liste as $instr) {
-            if ($instr->getNom() == $nom) {
-                $errorText = "la nationalité éxiste déjà";
-                $success = false;
-            }
-        }
-
-        if ($success) {
-            $newInstr->setNom($nom);
-            $newInstr->setEtat($this->etat);
-
-            $em->persist($newInstr);
-            $em->flush();
-        }
-
-        $temp = array(
-            'newName' => $newInstr->getNom(),
-            'newItem' => $param,
-            'newId' => $newInstr->getId(),
-            'success' => $success,
-            'errorText' => $errorText,
-            'url' => $this->adminUrlGenerator->setController(InstrumentCrudController::class)
-                                            ->setAction(Action::EDIT)
-                                            ->setEntityId($newInstr->getId())
-                                            ->generateUrl()
-        );
-
-        $reponse = new Response();
-        $reponse->setContent(json_encode($temp));
-        $reponse->headers->set("Content-Type", "application/json");
-        $reponse->headers->set("Access-Control-Allow-Origin", "*");
-
-
-        return $reponse;
-    }
-
-    /**
-     * @Route("/labels/add", methods={"POST"}, name="add_label")
-     */
-    public function addLabel(LabelRepository $labelRepository, EntityManagerInterface $em, Request $request): Response
-    {
-        $liste = $labelRepository->findAll();
-        $success = true;
-        $errorText = "";
-        $param = (json_decode($request->getContent(), true));
-        $newLabel = new Label;
-        $hashImgName ="";
-
-        //upload file
-        if (array_key_exists("file", $param["Img"])) {
-            $hashImgName = date('dmYHi')."_". $param["Img"]["nom"];
-            file_put_contents("." . $this->getParameter('vichMapLabel') . "/" .$hashImgName, file_get_contents($param["Img"]["file"]));
-        }
-
-        foreach ($liste as $label) {
-            if ($label->getNom() == $param["nom"]) {
-                $errorText = "Ce label existe déjà";
-                $success = false;
-            }
-        }
-
-        if ($success) {
-            $newLabel->setNom($param["nom"]);
-            $newLabel->setDateCreation($param["DateDeCrea"]);
-            $newLabel->setDescription($param["Desc"]);
-            $newLabel->setLogo($hashImgName);
-            $hashImgName ="";
-
-            $newLabel->setEtat($this->etat);
-
-            $em->persist($newLabel);
-            $em->flush();
-        }
-
-        $temp = array(
-            'newName' => $newLabel->getNom() . " (" . $newLabel->getDateCreation() . ")",
-            'newId' => $newLabel->getId(),
-            'newItem' => $param,
-            'success' => $success,
-            'errorText' => $errorText,
-            'url' => $this->adminUrlGenerator->setController(LabelCrudController::class)
-                                            ->setAction(Action::EDIT)
-                                            ->setEntityId($newLabel->getId())
-                                            ->generateUrl()
-        );
-
-        $reponse = new Response();
-        $reponse->setContent(json_encode($temp));
-        $reponse->headers->set("Content-Type", "application/json");
-        $reponse->headers->set("Access-Control-Allow-Origin", "*");
-
-
-        return $reponse;
-    }
-
-
-    /**
-     * @Route("/lieux/add", methods={"POST"}, name="add_lieu")
-     */
-    public function addLieu(LieuRepository $lieuRepository, EntityManagerInterface $em, Request $request): Response
-    {
-        $liste = $lieuRepository->findAll();
-        $success = true;
-        $errorText = "";
-        $param = (json_decode($request->getContent(), true));
-        $newLieu = new Lieu;
-
-        foreach ($liste as $lieu) {
-            if ($lieu->getNomBatiment() == $param["nomBat"] && $lieu->getCP() == $param["cp"]) {
-                $errorText = "le lieu existe déja";
-                $success = false;
-            }
-        }
-
-        if ($success) {
-            $newLieu->setNomBatiment($param["nomBat"]);
-            $newLieu->setAdresse($param["adresse"]);
-            $newLieu->setVille($param["ville"]);
-            $newLieu->setCP($param["cp"]);
-            $newLieu->setEtat($this->etat);
-
-            $em->persist($newLieu);
-            $em->flush();
-        }
-
-        $newName = "(" . $newLieu->getCP() . ") " . $newLieu->getVille() . " - " . $newLieu->getNomBatiment();
-        if ( $newLieu->getAdresse() ) $newName .= " - " . $newLieu->getAdresse();
-
-        $temp = array(
-            'newName' => $newName,
-            'newId' => $newLieu->getId(),
-            'newItem' => $param,
-            'success' => $success,
-            'errorText' => $errorText,
-            'url' => $this->adminUrlGenerator->setController(LieuCrudController::class)
-                                            ->setAction(Action::EDIT)
-                                            ->setEntityId($newLieu->getId())
-                                            ->generateUrl()
-        );
-
-        $reponse = new Response();
-        $reponse->setContent(json_encode($temp));
-        $reponse->headers->set("Content-Type", "application/json");
-        $reponse->headers->set("Access-Control-Allow-Origin", "*");
-
-
-        return $reponse;
-    }
-
     /**
      * @Route("/musiciens/add", methods={"POST"}, name="add_musicien")
      */
@@ -828,7 +626,7 @@ class WorkflowController extends AbstractController
         $hashImgName ="";
 
         $newMusicien = new Musicien;
-        //pseudo,nom,prenom,dateNaiss,photo,etiquette,lienImg
+        //pseudo,nom,prenom,photo,etiquette,lienImg
         //upload file
         if (array_key_exists("file", $param["photo"])) {
             $hashImgName=date('dmYHi')."_". $param["photo"]["nom"];
@@ -855,7 +653,6 @@ class WorkflowController extends AbstractController
             }
 
             $newMusicien->setPrenom($param["prenom"]);
-            $newMusicien->setDateNaissance($param["dateNaiss"]);
             $newMusicien->setImage($hashImgName);
             $hashImgName ="";
 

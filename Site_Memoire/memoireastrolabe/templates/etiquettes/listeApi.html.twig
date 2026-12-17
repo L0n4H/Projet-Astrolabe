@@ -28,7 +28,6 @@
                 'lienImage':musicien.getLienImage,
                 'image':musicien.getImage is not null ? ((absolute_url(url('home')))~(vich_uploader_asset(musicien, 'imageFile')) ): '', 
                 'nomScene':musicien.getNomScene,
-                'dateNaissance':musicien.getDateNaissance,
                 'url':  (absolute_url(path('detail_musicien', {'id' : musicien.getId}))) 
                 }
             } 

@@ -6,9 +6,6 @@ use App\Controller\Admin\EtiquetteCrudController;
 use App\Controller\Admin\EvenementCrudController;
 use App\Controller\Admin\GenreMusicalCrudController;
 use App\Controller\Admin\GroupeCrudController;
-use App\Controller\Admin\InstrumentCrudController;
-use App\Controller\Admin\LabelCrudController;
-use App\Controller\Admin\LieuCrudController;
 use App\Controller\Admin\MusicienCrudController;
 use App\Controller\Admin\NationaliteCrudController;
 use App\Controller\Admin\RessourceCrudController;
@@ -18,9 +15,6 @@ use App\Entity\Etiquette;
 use App\Entity\Evenement;
 use App\Entity\GenreMusical;
 use App\Entity\Groupe;
-use App\Entity\Instrument;
-use App\Entity\Label;
-use App\Entity\Lieu;
 use App\Entity\Musicien;
 use App\Entity\Nationalite;
 use App\Entity\Ressource;
@@ -110,33 +104,6 @@ class CustomExtension extends AbstractExtension
             $res["Groupe"] = [
                 "lien" => $this->adminUrlGenerator->setController(GroupeCrudController::class)->setAction('index')->setAll(array('filters[etat][comparison]' => '=','filters[etat][value]' => $id))->generateUrl(),
                 "entities" => $groupes,
-            ];
-        }
-
-        $instruments = $this->em->getRepository(Instrument::class)->findByEtat($id);
-        if ( $instruments )
-        {
-            $res["Instrument"] = [
-                "lien" => $this->adminUrlGenerator->setController(InstrumentCrudController::class)->setAction('index')->setAll(array('filters[etat][comparison]' => '=','filters[etat][value]' => $id))->generateUrl(),
-                "entities" => $instruments
-            ];
-        }
-        
-        $labels = $this->em->getRepository(Label::class)->findByEtat($id);
-        if ( $labels )
-        {
-            $res["Label"] = [
-                "lien" => $this->adminUrlGenerator->setController(LabelCrudController::class)->setAction('index')->setAll(array('filters[etat][comparison]' => '=','filters[etat][value]' => $id))->generateUrl(),
-                "entities" => $labels
-            ];
-        }
-
-        $lieux = $this->em->getRepository(Lieu::class)->findByEtat($id);
-        if ( $lieux )
-        {
-            $res["Lieu"] = [
-                "lien" => $this->adminUrlGenerator->setController(LieuCrudController::class)->setAction('index')->setAll(array('filters[etat][comparison]' => '=','filters[etat][value]' => $id))->generateUrl(),
-                "entities" => $lieux
             ];
         }
 

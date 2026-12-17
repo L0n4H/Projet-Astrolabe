@@ -51,7 +51,7 @@
 						{% endfor %}
 						{% set musicien ={ 'id':membre.getVisibleMusicien.getId, 'nom':membre.getVisibleMusicien.getNom, 'lienImage':membre.getVisibleMusicien.getLienImage,
 						'image':membre.getVisibleMusicien.getImage is not null ? ((absolute_url(url('home')))~(vich_uploader_asset(membre.getVisibleMusicien, 'imageFile')) ): '', 
-						'prenom':membre.getVisibleMusicien.getPrenom, 'nomScene':membre.getVisibleMusicien.getNomScene, 'dateNaissance':membre.getVisibleMusicien.getDateNaissance, 'etiquettes':etiquettes, 'url': (absolute_url(path('detail_musicien', {'id' : membre.getVisibleMusicien.getId}))) } %}
+						'prenom':membre.getVisibleMusicien.getPrenom, 'nomScene':membre.getVisibleMusicien.getNomScene, 'etiquettes':etiquettes, 'url': (absolute_url(path('detail_musicien', {'id' : membre.getVisibleMusicien.getId}))) } %}
 					{% else %}
 						{% set musicien ={} %}
 					{% endif %}

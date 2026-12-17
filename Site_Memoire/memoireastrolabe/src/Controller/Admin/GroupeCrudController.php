@@ -7,7 +7,6 @@ use App\Entity\Membre;
 use App\Form\MembreType;
 use App\Form\MusicienType;
 use App\Form\RessourceType;
-use App\Repository\InstrumentRepository;
 use App\Repository\MembreRepository;
 use App\Repository\MusicienRepository;
 use App\Repository\RessourceRepository;
@@ -73,7 +72,6 @@ class GroupeCrudController extends AbstractCrudController
             ->add('dateCreation')
             ->add('etiquettes')
             ->add('genresMusicaux')
-            ->add('labels')
             ->add('nationalites')
             ->add('membres')
             ->add('etat')
@@ -89,7 +87,6 @@ class GroupeCrudController extends AbstractCrudController
             Field::new('imageFile')->setLabel("Image")->onlyOnForms()->setFormType(VichImageType::class),
             UrlField::new('lienImage')->setLabel('Lien')->onlyOnForms(),
             AssociationField::new('genresMusicaux')->setLabel("Genres Musicaux")->onlyOnForms(),
-            AssociationField::new('labels')->setLabel("Labels Musicaux")->onlyOnForms(),
             CollectionField::new('ressources')->setLabel("Ressources")->onlyOnForms()->setEntryType(RessourceType::class)->setEntryIsComplex(true),
             CollectionField::new('membres')->setLabel("Membres")->setEntryType(MembreType::class)->formatValue(function($value, $entity){
                 $membres = $entity->getMembres();

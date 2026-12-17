@@ -23,7 +23,6 @@ class MembreCrudController extends AbstractCrudController
         return $filters
             ->add('groupe')
             ->add('musicien')
-            ->add('instruments')
             ->add('etat')
         ;
     }
