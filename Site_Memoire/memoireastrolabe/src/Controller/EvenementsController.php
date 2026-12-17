@@ -109,9 +109,7 @@ class EvenementsController extends AbstractController
         /** Type Event */
         $types = $evenementRepository->getTypesEvent();
 
-        /** Lieux */
-        $lieux = $evenementRepository->getLieux();
-        
+                
         $numItemsPerPage = 10;
         $listeEvenement = $evenementRepository->findByEtat(1,$numItemsPerPage,($currentPage-1)*$numItemsPerPage);
 

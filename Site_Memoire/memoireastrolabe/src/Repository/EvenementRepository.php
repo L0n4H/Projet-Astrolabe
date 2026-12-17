@@ -68,18 +68,6 @@ class EvenementRepository extends ServiceEntityRepository
                     ->getQuery()
                     ->getResult();
     }
-
-    public function getLieux()
-    {
-        return $this->createQueryBuilder('e')
-                    ->join('e.lieu','l')
-                    ->select('l.id, l.CP, l.ville, l.nomBatiment')
-                    ->where('l.etat = :etat')
-                    ->setParameter('etat', 1)
-                    ->distinct()
-                    ->getQuery()
-                    ->getResult();
-    }
     
     public function applySearch($filters)
     {
@@ -112,15 +100,6 @@ class EvenementRepository extends ServiceEntityRepository
         if ( $type )
         {
             $query = $query->andWhere('e.typeEvenement = :type')->setParameter('type', $type);
-        }
-
-        /** LIEUX */
-        $lieu = $filters["lieu"] != "" ? $filters["lieu"] : null;
-        if ( $lieu )
-        {
-            $query = $query->join('e.lieu', 'l')
-                  ->andWhere('l.id = :lieu')
-                  ->setParameter('lieu', $lieu);
         }
 
         /** SEARCH */
